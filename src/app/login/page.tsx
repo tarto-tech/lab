@@ -78,11 +78,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-4 p-3 rounded text-xs" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-          <div className="font-semibold text-slate-600 mb-1">Demo Credentials</div>
-          <div className="text-slate-500">admin / Admin@123</div>
-          <div className="text-slate-500">receptionist / Recep@123</div>
-        </div>
       </div>
     </div>
   );
