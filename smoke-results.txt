@@ -1,0 +1,10 @@
+﻿login: 200 role=admin
+tests(q=cbc): count=1 first=CBC
+visits: total=11 statuses=paid/verified, paid/verified, due/verified, due/verified, due/pending, due/verified, paid/pending, due/verified, paid/verified, partial/partial, due/pending
+invoice: INV-2026-0011 qr=True net=600 pay=paid
+publicQR: INV-2026-0001 verified=2 patient=Aarav Mehta
+receipts(debt): count=7 billed=6200 due=5700
+share rows: Dr. Anil Verma gross=3700 net=300 outst=100 | Dr. Priya Sharma gross=3200 net=720 outst=720 | Dr. Rajesh Kumar gross=1250 net=337.5 outst=81 | MANU gross=500 net=250 outst=250
+qr page: 200
+billing page: 200
+finance page: 200
