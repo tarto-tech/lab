@@ -7,7 +7,7 @@ const LAB     = process.env.NEXT_PUBLIC_LAB_NAME    || "Sri Siddeshwara Diagnost
 const TAGLINE = process.env.NEXT_PUBLIC_LAB_TAGLINE || "Your Health Is Our Priority";
 const FOOTER  = process.env.NEXT_PUBLIC_LAB_FOOTER  ||
   "Opposite to Government Hospital, Konagatta, Doddaballapura Taluk - 561203 | Ph: 6361483351, 9535444390, 8660577367";
-const LOGO    = process.env.NEXT_PUBLIC_LOGO_URL    || "/logo-placeholder.svg";
+const LOGO    = process.env.NEXT_PUBLIC_LOGO_URL    || "/logo.jpg";
 
 interface ResultRow {
   parameterName: string; value: string; unit?: string;

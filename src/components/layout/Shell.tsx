@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 const LAB  = process.env.NEXT_PUBLIC_LAB_NAME || 'Sri Siddeshwara Diagnostic';
-const LOGO = process.env.NEXT_PUBLIC_LOGO_URL || '/logo-placeholder.svg';
+const LOGO = process.env.NEXT_PUBLIC_LOGO_URL || '/logo.jpg';
 
 const NAV = [
   { href: '/billing',  label: 'Billing',  icon: '🧾', roles: ['admin', 'receptionist'] },

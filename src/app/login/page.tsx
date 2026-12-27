@@ -2,7 +2,7 @@
 import { useState, FormEvent } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 const LAB  = process.env.NEXT_PUBLIC_LAB_NAME || 'Sri Siddeshwara Diagnostic';
-const LOGO = process.env.NEXT_PUBLIC_LOGO_URL || '/logo-placeholder.svg';
+const LOGO = process.env.NEXT_PUBLIC_LOGO_URL || '/logo.jpg';
 
 export default function LoginPage() {
   const { setUser } = useAuth();
