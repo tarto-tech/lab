@@ -22,8 +22,16 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error?.message || 'Login failed'); return; }
+      // Guard the body parse: a 5xx may return an empty/HTML body
+      const raw = await res.text();
+      let data: any = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+      if (!res.ok) {
+        setError(data?.error?.message || (res.status >= 500
+          ? 'Server error — the database connection may be misconfigured. Contact the lab administrator.'
+          : 'Login failed'));
+        return;
+      }
 
       // Inject user into AuthContext BEFORE navigating so Shell never sees user=null
       setUser(data.user);

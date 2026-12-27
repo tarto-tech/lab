@@ -10,7 +10,10 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const visit = await Visit.findById(params.id).lean();
   if (!visit) return apiError("NOT_FOUND", "Visit not found", 404);
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+  const base =
+    process.env.APP_BASE_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000";
   const qrDataUrl = await QRCode.toDataURL(`${base}/r/${(visit as any).qrToken}`);
 
   return NextResponse.json({ ...visit, qrDataUrl });

@@ -37,8 +37,10 @@ MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/lims_lms?
 # 32+ character random secret — generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 JWT_SECRET=<your-secret>
 
-# The public domain your patients use to scan QR codes on invoices
-NEXT_PUBLIC_BASE_URL=https://yourdomain.com
+# The public domain encoded into invoice/report QR codes.
+# Private (server-side only) — do NOT use a NEXT_PUBLIC_ prefix here; Vercel flags those.
+# Falls back automatically to VERCEL_URL on Vercel if unset.
+APP_BASE_URL=https://yourdomain.com
 
 # Branding
 NEXT_PUBLIC_LAB_NAME=Sri Siddeshwara Diagnostic
@@ -86,11 +88,11 @@ gh repo create ssd-lims --private --push
 # Vercel auto-deploys on every git push to main
 ```
 
-After deploy, update:
+After deploy, set the private variable:
 ```
-NEXT_PUBLIC_BASE_URL=https://ssd-lims.vercel.app
+APP_BASE_URL=https://lab-sigma-woad.vercel.app
 ```
-and redeploy so QR codes on invoices point to the live domain.
+(QR codes on invoices then point at the live domain; redeploy to apply. If left unset, the app falls back to the Vercel-provided VERCEL_URL automatically.)
 
 ### Option B — VPS / Windows Server
 

@@ -46,7 +46,10 @@ export async function GET(req: NextRequest, { params }: { params: { token: strin
   }
 
   const verifiedTests = (visit.tests || []).filter((t: any) => t.status === "verified");
-  const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+  const base =
+    process.env.APP_BASE_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000";
   const qrDataUrl = await QRCode.toDataURL(`${base}/r/${visit.qrToken}`).catch(() => undefined);
 
   await ReportLog.create({

@@ -33,7 +33,10 @@ export async function POST(req: NextRequest) {
     return apiError("NO_VERIFIED_TESTS", "No verified tests selected for printing", 409);
   }
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+  const base =
+    process.env.APP_BASE_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000";
   const qrDataUrl = await QRCode.toDataURL(`${base}/r/${visit.qrToken}`);
 
   await Promise.all([
