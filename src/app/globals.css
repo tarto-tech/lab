@@ -189,7 +189,7 @@ html, body {
 .rep-sheet {
   width: 210mm;
   min-height: 297mm;
-  padding: 10mm;
+  padding: 8mm 10mm;   /* matches @media print so preview page count == print page count */
   margin: 0 auto 24px;
   /* subtle diagonal watermark grid */
   background-color: #ffffff;
@@ -209,7 +209,10 @@ html, body {
 .report-footer-wrapper { margin-top: auto; }
 
 /* test panel block: each group (title + rows + interpretation) stays together */
-.test-panel-block { break-inside: avoid; page-break-inside: avoid; }
+.test-panel-block {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
 
 .rep-header {
   display: flex;
@@ -285,6 +288,9 @@ html, body {
   font-size: 9.5px;
   line-height: 1.2;
   border-bottom: 1px solid #dbeafe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rep-demo > div:nth-child(odd)  { border-right: 1px solid #dbeafe; background: #f0f7ff; }
 .rep-demo > div:nth-child(even) { background: #f8faff; }
@@ -292,6 +298,18 @@ html, body {
 .rep-demo b { font-weight: 700; }
 .rep-demo .lab { font-weight: 700; color: #0f172a; }
 
+/* qualitative section heading row (PHYSICAL EXAMINATION etc.) */
+.rep-section-row td.rep-section-cell {
+  font-weight: 800;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 3px 2mm;
+  color: #1d4ed8;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+/* centred department heading */
 .rep-dept {
   text-align: center;
   font-weight: 800;
@@ -318,20 +336,19 @@ html, body {
 /* per-test interpretation */
 .rep-interp-label {
   font-weight: 800;
-  font-size: 9.5px;
-  margin-top: 2mm;
+  font-size: 9px;
+  margin-top: 4px;
 }
 .rep-interp-box {
-  border: 1px solid #bfdbfe;
-  border-left: 3px solid #1d4ed8;
-  background: linear-gradient(to right, #eff6ff, #f8faff);
-  padding: 5px 8px;
-  font-size: 9px;
-  line-height: 1.3;
+  border: 1px solid #333;
+  padding: 4px 6px;
+  font-size: 8px;
+  line-height: 1.25;
   text-align: justify;
-  margin-bottom: 2.5mm;
-  border-radius: 0 3px 3px 0;
+  margin: 4px 0 6px;
+  background: transparent;
   page-break-inside: avoid;
+  break-inside: avoid;
 }
 .rep-interp-box .rep-method { font-weight: 700; }
 /* column header bar */
@@ -369,7 +386,8 @@ html, body {
 .rep-table tbody tr:nth-child(even) td { background: #ffffff; }
 .rep-table tbody tr:hover td { background: #eff6ff !important; }
 .rep-table td {
-  padding: 1.2mm 2mm;
+  padding: 2px 2mm;
+  line-height: 1.15;
   vertical-align: top;
 }
 /* every parameter row gets the same left indent — asterisk lines up uniformly */
@@ -378,10 +396,10 @@ html, body {
 }
 /* subtext: Method / Machine lines under each parameter name */
 .param-subtext {
-  font-size: 8px;
+  font-size: 7.5px;
   color: #555;
-  line-height: 1.2;
-  margin-top: 1px;
+  margin-top: 0;
+  line-height: 1.15;
 }
 /* sub-section label rows */
 .rep-table td.rep-sub-row {
@@ -547,11 +565,8 @@ html, body {
   /* Explicitly re-hide Close button even inside the visible root */
   #printable-lab-report .no-print { display: none !important; visibility: hidden !important; }
 
-  /* ── Transparent pass-through wrapper ── */
+  /* ── In-flow wrapper (no absolute positioning, no clipping) ── */
   #printable-lab-report {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
     width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -559,6 +574,7 @@ html, body {
     box-shadow: none !important;
     border: none !important;
     overflow: visible !important;
+    position: static !important;
   }
 
   .print-report-root {
@@ -566,19 +582,25 @@ html, body {
     background: transparent !important;
   }
 
-  /* ── Each department page (one or more per department if content is long) ── */
+  /* ── Every report page: exactly ONE physical A4 sheet ──
+   * 296mm (not 297mm): Chrome rounds 297mm to 1123px at 96 DPI — 1px taller
+   * than a printable A4 sheet — which alone forces a blank 3rd page. 296mm
+   * stays inside the sheet; border-box keeps the 8mm/10mm padding internal;
+   * overflow hidden confines the pinned footer to the same sheet. */
   .report-page {
     width: 210mm !important;
-    min-height: 297mm !important;   /* screen: at least A4; print: browser fills to page */
-    margin: 0 !important;
-    padding: 10mm 12mm !important;
+    height: 296mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;          /* also kills the screen margin-bottom: 24px */
+    margin-bottom: 0 !important;
+    padding: 8mm 10mm !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    /* NO height: 297mm — no overflow: hidden — content is never clipped */
+    justify-content: space-between !important;
+    overflow: hidden !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    /* keep watermark grid in print */
     background-color: #ffffff !important;
     background-image:
       linear-gradient(135deg, #e8f0fe 1px, transparent 1px),
@@ -620,9 +642,10 @@ html, body {
   /* ── Invoice documents (billing, public QR) ── */
   .print-a4 {
     width: 210mm;
-    min-height: 297mm;
+    min-height: 296mm;   /* 1mm under A4: avoids Chrome 1123px rounding spill */
     padding: 15mm;
-    margin: 0 auto;
+    box-sizing: border-box;
+    margin: 0;
     background: white;
     font-size: 11px;
   }
