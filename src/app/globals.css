@@ -534,7 +534,7 @@ html, body {
   @page { size: A4 portrait; margin: 0; }
 
   /* ── Color accuracy ── */
-  * {
+  html, body, * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -546,38 +546,13 @@ html, body {
     padding: 0 !important;
   }
 
-  /* ── Hide all app chrome with display:none — no visibility race ── */
-  body > #__next > * { display: none !important; }
-
-  /* Show ONLY the printable report overlay */
-  #printable-lab-report { display: flex !important; flex-direction: column !important; }
-
-  /* Hide Close button and no-print elements inside the report */
+  /* ── Hide navigation / shell chrome on any page that triggers print ── */
   .no-print,
-  #printable-lab-report .no-print { display: none !important; }
-
-  /* Strip the modal backdrop styles */
-  #printable-lab-report {
-    position: static !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 210mm !important;
-    overflow: visible !important;
-    inset: unset !important;
-    z-index: auto !important;
-  }
-
-  .print-report-root {
-    padding: 0 !important;
-    background: transparent !important;
-  }
+  nav, aside, header.app-header { display: none !important; }
 
   /* ── Each report page: exactly one physical A4 sheet ──
-   * 296mm not 297mm: Chrome rounds 297mm to 1123px (1px over A4) creating
-   * a blank 3rd page. border-box keeps 8mm/10mm padding internal. */
+   * 296mm not 297mm: Chrome rounds 297mm → 1123px (1px over A4) → blank 3rd page.
+   * border-box keeps 8mm/10mm padding internal; overflow hidden confines footer. */
   .report-page {
     width: 210mm !important;
     height: 296mm !important;
@@ -608,7 +583,7 @@ html, body {
   /* spacer pushes footer to bottom edge */
   .report-page .rep-push { flex: 1 1 auto !important; min-height: 0 !important; }
 
-  /* keep these blocks together */
+  /* keep these blocks together — no orphan rows */
   .report-footer-wrapper {
     margin-top: auto !important;
     break-inside: avoid !important;

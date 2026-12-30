@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Shell from "@/components/layout/Shell";
-import PrintReport from "@/components/print/PrintReport";
 import { StatusBadge, PaymentBadge } from "@/components/ui/Badge";
 import { api, fmtDateTime } from "@/lib/client";
 
@@ -17,7 +16,6 @@ interface QueueVisit {
 interface DetailVisit extends QueueVisit {
   patientSnapshot: { name: string; age: number; ageUnit: string; gender: string; mobile: string };
 }
-type PrintPayload = { visit: any; qrDataUrl?: string; format: string };
 type ReportFormat = "standard" | "compact" | "letterhead";
 
 function QueueSkeleton() {
@@ -45,7 +43,6 @@ export default function ReportsPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [checked, setChecked]           = useState<Record<string, boolean>>({});
   const [format, setFormat]             = useState<ReportFormat>("standard");
-  const [payload, setPayload]           = useState<PrintPayload | null>(null);
   const [error, setError]               = useState("");
   const [busy, setBusy]                 = useState(false);
 
@@ -112,11 +109,12 @@ export default function ReportsPage() {
     setBusy(true);
     setError("");
     try {
-      const res = await api<PrintPayload>("/api/reports/print", {
-        method: "POST",
-        body: JSON.stringify({ visitId: detail._id, testIds: selectedSubIds, format, action }),
-      });
-      setPayload({ ...res, format });
+      // Open the dedicated print route in a new tab — no CSS hacks,
+      // no overlay, no backdrop. The route renders only the report and
+      // triggers window.print() automatically.
+      const qs = new URLSearchParams({ format });
+      if (selectedSubIds.length > 0) qs.set("testIds", selectedSubIds.join(","));
+      window.open(`/reports/print/${detail._id}?${qs.toString()}`, "_blank");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -262,19 +260,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {payload && (
-        <div id="printable-lab-report" className="fixed inset-0 z-50 overflow-auto" style={{ background: "rgba(0,0,0,0.4)" }}>
-          <div className="print-report-root">
-            <PrintReport
-              visit={payload.visit}
-              selectedTestIds={selectedSubIds}
-              reportFormat={format}
-              qrDataUrl={payload.qrDataUrl}
-              onClose={() => setPayload(null)}
-            />
-          </div>
-        </div>
-      )}
+      {/* no inline overlay — printing opens /reports/print/[id] in a new tab */}
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </Shell>
