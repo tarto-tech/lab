@@ -360,13 +360,18 @@ export default function PublicReportPage() {
           html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           .no-print { display: none !important; }
-          body * { visibility: hidden !important; }
-          #printable-lab-report, #printable-lab-report * { visibility: visible !important; }
+          #printable-lab-report, #printable-lab-report *,
+          #printable-lab-report .report-page, #printable-lab-report .report-page * {
+            visibility: visible !important; opacity: 1 !important; display: revert !important;
+          }
           #printable-lab-report { max-width: none !important; padding: 0 !important; margin: 0 !important; }
           #printable-lab-report .report-page {
-            width: 210mm !important; height: 296mm !important; min-height: 0 !important; overflow: hidden !important;
-            margin: 0 !important; margin-bottom: 0 !important; padding: 8mm 10mm !important; box-sizing: border-box !important;
             display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+            visibility: visible !important; position: static !important;
+            width: 210mm !important; height: 296mm !important; min-height: 296mm !important; overflow: hidden !important;
+            margin: 0 !important; margin-bottom: 0 !important; padding: 8mm 10mm !important; box-sizing: border-box !important;
+            box-shadow: none !important; page-break-after: always !important; break-after: page !important;
+          }
             box-shadow: none !important; page-break-after: always !important; break-after: page !important;
           }
           #printable-lab-report .report-page:last-child { page-break-after: auto !important; break-after: auto !important; }

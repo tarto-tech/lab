@@ -548,25 +548,39 @@ html, body {
   /* ── Blank slate ── */
   html, body {
     background: #ffffff !important;
+    color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* ── Hide everything first ── */
-  body * { visibility: hidden !important; }
+  /* ── Targeted chrome hiding (NO blanket body-visibility trick) ──
+   * Blanket `body * { visibility: hidden }` can leave whole sheets blank in
+   * some Chrome builds; we instead display:none only real UI chrome and force
+   * the report chain visible/opaque. */
+  nav, aside, header,
+  .topbar, .sidebar,
+  .no-print,
+  .erp-table, .panel, .section-header,
+  .btn-primary, .btn-secondary, .btn-danger,
+  .erp-select, .erp-input,
+  .fixed:not(#printable-lab-report) { display: none !important; }
 
-  /* ── Close button / any no-print element ── */
-  .no-print { display: none !important; visibility: hidden !important; }
-
-  /* ── Reveal only the lab report root and its children ── */
+  /* ── Force the report chain visible, opaque, in normal flow ── */
   #printable-lab-report,
-  #printable-lab-report * { visibility: visible !important; }
-
-  /* Explicitly re-hide Close button even inside the visible root */
-  #printable-lab-report .no-print { display: none !important; visibility: hidden !important; }
-
-  /* ── In-flow wrapper (no absolute positioning, no clipping) ── */
-  #printable-lab-report {
+  #printable-lab-report *,
+  .print-report-root,
+  .print-report-root *,
+  .report-page,
+  .report-page * {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #printable-lab-report,
+  .print-report-root {
+    display: block !important;
+    position: static !important;
     width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -574,33 +588,30 @@ html, body {
     box-shadow: none !important;
     border: none !important;
     overflow: visible !important;
-    position: static !important;
-  }
-
-  .print-report-root {
-    padding: 0 !important;
-    background: transparent !important;
   }
 
   /* ── Every report page: exactly ONE physical A4 sheet ──
    * 296mm (not 297mm): Chrome rounds 297mm to 1123px at 96 DPI — 1px taller
-   * than a printable A4 sheet — which alone forces a blank 3rd page. 296mm
-   * stays inside the sheet; border-box keeps the 8mm/10mm padding internal;
-   * overflow hidden confines the pinned footer to the same sheet. */
+   * than a printable A4 sheet — which alone forces a blank extra page.
+   * border-box keeps the 8mm/10mm padding inside the sheet; overflow hidden
+   * confines the pinned footer to that same sheet. */
   .report-page {
-    width: 210mm !important;
-    height: 296mm !important;
-    min-height: 0 !important;
-    margin: 0 !important;          /* also kills the screen margin-bottom: 24px */
-    margin-bottom: 0 !important;
-    padding: 8mm 10mm !important;
-    box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
+    visibility: visible !important;
+    position: static !important;
+    width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    margin: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 8mm 10mm !important;
+    box-sizing: border-box !important;
     overflow: hidden !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+    background: #ffffff !important;
     background-color: #ffffff !important;
     background-image:
       linear-gradient(135deg, #e8f0fe 1px, transparent 1px),
