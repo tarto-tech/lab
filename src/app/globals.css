@@ -521,12 +521,6 @@ html, body {
   padding: 8mm;
   background: white;
 }
-@media print {
-  .print-report-root {
-    padding: 0 !important;
-    background: transparent !important;
-  }
-}
 .rep-sheet.fmt-compact { padding: 6mm; font-size: 10px; }
 .rep-sheet.fmt-compact .rep-table { font-size: 8.5px; }
 .rep-sheet.fmt-compact .rep-demo { grid-template-columns: 1fr 1fr; }
@@ -536,7 +530,7 @@ html, body {
 
 /* ───────────────────────── PRINT RULES ───────────────────────── */
 @media print {
-  /* ── Page setup: zero margin — padding lives on .report-page ── */
+  /* ── Page setup ── */
   @page { size: A4 portrait; margin: 0; }
 
   /* ── Color accuracy ── */
@@ -552,29 +546,28 @@ html, body {
     padding: 0 !important;
   }
 
-  /* ── Hide everything first ── */
-  body * { visibility: hidden !important; }
+  /* ── Hide all app chrome with display:none — no visibility race ── */
+  body > #__next > * { display: none !important; }
 
-  /* ── Close button / any no-print element ── */
-  .no-print { display: none !important; visibility: hidden !important; }
+  /* Show ONLY the printable report overlay */
+  #printable-lab-report { display: flex !important; flex-direction: column !important; }
 
-  /* ── Reveal only the lab report root and its children ── */
-  #printable-lab-report,
-  #printable-lab-report * { visibility: visible !important; }
+  /* Hide Close button and no-print elements inside the report */
+  .no-print,
+  #printable-lab-report .no-print { display: none !important; }
 
-  /* Explicitly re-hide Close button even inside the visible root */
-  #printable-lab-report .no-print { display: none !important; visibility: hidden !important; }
-
-  /* ── In-flow wrapper (no absolute positioning, no clipping) ── */
+  /* Strip the modal backdrop styles */
   #printable-lab-report {
-    width: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    position: static !important;
     background: transparent !important;
     box-shadow: none !important;
     border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 210mm !important;
     overflow: visible !important;
-    position: static !important;
+    inset: unset !important;
+    z-index: auto !important;
   }
 
   .print-report-root {
@@ -582,14 +575,15 @@ html, body {
     background: transparent !important;
   }
 
-  /* ── Every report page: exactly ONE physical A4 sheet ──
-   * height (not just min-height) + overflow hidden guarantee the pinned
-   * footer block can never spill onto an extra sheet; the conservative JS
-   * body budget (540px) keeps content far from this clamp. */
+  /* ── Each report page: exactly one physical A4 sheet ──
+   * 296mm not 297mm: Chrome rounds 297mm to 1123px (1px over A4) creating
+   * a blank 3rd page. border-box keeps 8mm/10mm padding internal. */
   .report-page {
     width: 210mm !important;
-    height: 297mm !important;
+    height: 296mm !important;
+    min-height: 0 !important;
     margin: 0 !important;
+    margin-bottom: 0 !important;
     padding: 8mm 10mm !important;
     box-sizing: border-box !important;
     display: flex !important;
@@ -611,10 +605,10 @@ html, body {
     break-after: auto !important;
   }
 
-  /* spacer fills available vertical space on each page */
+  /* spacer pushes footer to bottom edge */
   .report-page .rep-push { flex: 1 1 auto !important; min-height: 0 !important; }
 
-  /* footer wrapper and each test panel block must never be split across pages */
+  /* keep these blocks together */
   .report-footer-wrapper {
     margin-top: auto !important;
     break-inside: avoid !important;
@@ -624,10 +618,11 @@ html, body {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-  .rep-colbar, .rep-table, .rep-demo, .rep-interp-box, .rep-signs,
-  .report-footer-wrapper, .rep-qr-block { break-inside: avoid; }
+  .rep-colbar, .rep-table, .rep-demo,
+  .rep-interp-box, .rep-signs,
+  .report-footer-wrapper { break-inside: avoid; }
 
-  /* QR code must print sharp in black and white */
+  /* QR image prints sharp */
   .rep-qr-img {
     width: 20mm !important;
     height: 20mm !important;
@@ -636,12 +631,13 @@ html, body {
     print-color-adjust: exact !important;
   }
 
-  /* ── Invoice documents (billing, public QR) ── */
+  /* Invoice/billing A4 documents */
   .print-a4 {
     width: 210mm;
-    min-height: 297mm;
+    min-height: 296mm;
     padding: 15mm;
-    margin: 0 auto;
+    box-sizing: border-box;
+    margin: 0;
     background: white;
     font-size: 11px;
   }
@@ -658,7 +654,7 @@ html, body {
   .print-80mm td, .print-80mm th { padding: 1mm 2mm; }
   .page-break { page-break-before: always; }
 
-  /* ── Public QR report table ── */
+  /* Public QR report table */
   .report-table { width: 100%; border-collapse: collapse; font-size: 10px; }
   .report-table th { background: #f1f5f9 !important; border: 1px solid #cbd5e1; padding: 4px 8px; font-size: 9px; }
   .report-table td { border: 1px solid #e2e8f0; padding: 4px 8px; }

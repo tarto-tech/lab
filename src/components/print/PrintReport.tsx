@@ -179,7 +179,7 @@ function paginate(allTests: VisitTest[]): PagedReport {
 /* ── Component ───────────────────────────────────────────────────────────────── */
 export default function PrintReport({ visit, selectedTestIds, reportFormat, qrDataUrl, onClose }: Props) {
   useEffect(() => {
-    const timer = setTimeout(() => window.print(), 400);
+    const timer = setTimeout(() => window.print(), 800);
     return () => clearTimeout(timer);
   }, []);
 
