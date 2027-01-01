@@ -54,7 +54,20 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try { await requireAuth(req, "admin"); } catch (e) { if (e instanceof AuthError) return apiError(e.code, e.message, e.status); throw e; }
   await connectDB();
+
+  const body = await req.json().catch(() => ({}));
+  const permanent = body?.permanent === true;
+
+  if (permanent) {
+    // Hard delete — safe because visit documents carry immutable testSnapshot
+    // copies of every parameter at billing time, so historical reports are unaffected.
+    const result = await Test.findByIdAndDelete(params.id);
+    if (!result) return apiError("NOT_FOUND", "Test not found", 404);
+    return NextResponse.json({ ok: true, deleted: true });
+  }
+
+  // Soft delete (default — keeps the record, hides from billing dropdowns)
   const test = await Test.findByIdAndUpdate(params.id, { active: false }, { new: true });
   if (!test) return apiError("NOT_FOUND", "Test not found", 404);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, deleted: false });
 }

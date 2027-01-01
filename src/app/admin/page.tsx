@@ -191,6 +191,17 @@ export default function AdminPage() {
     } catch (e) { setError((e as Error).message); }
   }
 
+  async function deleteTestPermanently(id: string, name: string) {
+    if (!window.confirm(
+      `Delete test "${name}" permanently?\n\nThis removes it from new billing. Existing patient visits keep their stored snapshots, so historical reports are NOT affected.`
+    )) return;
+    try {
+      await api(`/api/tests/${id}`, { method: "DELETE", body: JSON.stringify({ permanent: true }) });
+      invalidate("tests");
+      await loadAll();
+    } catch (e) { setError((e as Error).message); }
+  }
+
   /* ── Render ─────────────────────────────────────────────────────────────── */
   return (
     <Shell>
@@ -240,6 +251,7 @@ export default function AdminPage() {
                       <td>{t.active === false ? "No" : "Yes"}</td>
                       <td className="text-right">
                         <button className="btn-secondary" style={{ height: 24 }} onClick={() => openTestEdit(t)}>Edit</button>
+                        <button className="btn-danger" style={{ height: 24, marginLeft: 6 }} onClick={() => deleteTestPermanently(t._id, t.name)}>Delete</button>
                       </td>
                     </tr>
                   );

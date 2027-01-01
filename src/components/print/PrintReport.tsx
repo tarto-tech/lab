@@ -16,15 +16,15 @@ const LOGO    = process.env.NEXT_PUBLIC_LOGO_URL    || "/logo.jpg";
  * department panels. Panels are packed greedily across departments so short
  * categories share a page; a page is only ever opened to host a panel, so a
  * footer/signature-only page is structurally impossible. */
-const MAX_BODY_PX = 540;
+const MAX_BODY_PX = 520;
 const PX = {
-  DEPT_LABEL: 34,   // centred uppercase department heading bar (2mm padding + text)
-  PANEL_TITLE: 26, // group title row + margins + 8px slack
-  PARAM_ROW: 20,    // one "* parameter" row (name may wrap to 2 lines)
-  SUBTEXT: 14,      // Method:/Machine: muted line (may wrap on long strings)
-  SECTION_ROW: 22,  // PHYSICAL EXAMINATION style bold sub-heading row
-  INTERP: 80,       // Interpretation label + bordered box incl. wrapped lines
-  PANEL_SLACK: 8,   // inter-panel margin safety
+  DEPT_LABEL: 34,
+  PANEL_TITLE: 26,
+  PARAM_ROW: 28,    // 5px top + 5px bottom padding + ~18px text = ~28px
+  SUBTEXT: 14,
+  SECTION_ROW: 22,
+  INTERP: 80,
+  PANEL_SLACK: 8,
 };
 
 /* ── Types ──────────────────────────────────────────────────────────────────── */
@@ -200,6 +200,10 @@ export default function PrintReport({ visit, selectedTestIds, reportFormat, qrDa
 
   return (
     <div className="print-report-root">
+      {/* Load Noto Sans Kannada for crisp Kannada script in preview and print */}
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet" />
       {totalPages === 0 && (
         <div className="report-page rep-sheet" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
           No verified tests selected for printing.
@@ -230,6 +234,7 @@ export default function PrintReport({ visit, selectedTestIds, reportFormat, qrDa
               </div>
               <div className="rep-title">
                 <h1>{LAB.toUpperCase()}</h1>
+                <div className="rep-kannada">ಶ್ರೀ ಸಿದ್ದೇಶ್ವರ ಡಯಾಗ್ನೋಸ್ಟಿಕ್</div>
                 <div className="rep-tagline">{TAGLINE}</div>
                 <div className="rep-sub">Diagnostic Laboratory | Pathology . Biochemistry . Microbiology</div>
               </div>
@@ -338,7 +343,6 @@ export default function PrintReport({ visit, selectedTestIds, reportFormat, qrDa
                       <div className="rep-interp-box">
                         {getInterp(t, g.dept)}
                         {t.testSnapshot.method ? <> <span className="rep-method">Method:</span> {t.testSnapshot.method}</> : null}
-                        {t.verifiedBy ? <> Verified by {t.verifiedBy}{t.verifiedAt ? ` on ${dt(t.verifiedAt)}` : ""}.</> : null}
                       </div>
                     </div>
                   );
@@ -361,11 +365,6 @@ export default function PrintReport({ visit, selectedTestIds, reportFormat, qrDa
                   <div className="rep-sign-img">Signature</div>
                   <div className="rep-sign-name">LAB TECHNICIAN</div>
                   <div className="rep-sign-role">Analyzed &amp; Reported by</div>
-                </div>
-                <div className="rep-sign">
-                  <div className="rep-sign-img">Signature</div>
-                  <div className="rep-sign-name">{visit.doctorSnapshot?.name || "Dr. ________"}</div>
-                  <div className="rep-sign-role">M.D. Pathology . Approved by</div>
                 </div>
               </div>
               <div className="rep-disclaimer">
